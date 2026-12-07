@@ -10,6 +10,6 @@
     "ctrl-b": "tmux-prefix.send-prefix"
   },
   "layout:chrc": {
-    "cmd-b": "ordered-agents.rail"
+    "cmd-b": "chrc-spaces.rail"
   }
 }

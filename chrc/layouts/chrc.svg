@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="368" viewBox="0 0 144 92">
+  <rect width="144" height="92" rx="8" fill="#151520"/>
+  <!-- Sidebar: a plain space, one that needs you, the active one -->
+  <circle cx="7" cy="7" r="1.6" fill="#f38ba8"/><circle cx="12" cy="7" r="1.6" fill="#f9e2af"/><circle cx="17" cy="7" r="1.6" fill="#a6e3a1"/>
+  <rect x="7" y="16" width="5" height="5" rx="1.5" fill="#22a99a"/><rect x="15" y="17.5" width="14" height="2" rx="1" fill="#cdd6f4"/>
+  <rect x="4.5" y="25.5" width="35" height="21" rx="3.5" fill="#1f1f2d" stroke="#f9e2af" stroke-opacity=".55"/>
+  <rect x="7" y="28" width="5" height="5" rx="1.5" fill="#e3814f"/><rect x="15" y="29.5" width="18" height="2" rx="1" fill="#cdd6f4"/>
+  <rect x="6" y="35.5" width="32" height="9" rx="2" fill="#f9e2af" fill-opacity=".14"/>
+  <rect x="15" y="37.5" width="17" height="1.8" rx=".9" fill="#a6adc8"/><rect x="15" y="41" width="10" height="1.8" rx=".9" fill="#f9e2af"/>
+  <rect x="4.5" y="50.5" width="35" height="21" rx="3.5" fill="#1f1f2d" stroke="#cba6f7"/>
+  <rect x="7" y="53" width="5" height="5" rx="1.5" fill="#5b8def"/><rect x="15" y="54.5" width="20" height="2" rx="1" fill="#cdd6f4"/>
+  <rect x="6" y="60.5" width="32" height="9" rx="2" fill="#45475a"/>
+  <rect x="15" y="62.5" width="19" height="1.8" rx=".9" fill="#cdd6f4"/><rect x="15" y="66" width="10" height="1.8" rx=".9" fill="#89b4fa"/>
+  <rect x="7" y="84.5" width="11" height="1.8" rx=".9" fill="#6c7086"/>
+  <!-- The active tab and its panes: one sheet -->
+  <path fill="#2a2a3e" d="M52 14V8a3 3 0 0 1 3-3h23a3 3 0 0 1 3 3v6h54a5 5 0 0 1 5 5v56a5 5 0 0 1-5 5H49a5 5 0 0 1-5-5V19a5 5 0 0 1 5-5z"/>
+  <rect x="57" y="8.5" width="18" height="2" rx="1" fill="#cdd6f4"/><rect x="87" y="8.5" width="12" height="2" rx="1" fill="#6c7086"/>
+  <rect x="49" y="19" width="16" height="2" rx="1" fill="#cdd6f4"/><rect x="68" y="19" width="26" height="2" rx="1" fill="#6c7086"/>
+  <rect x="49" y="29" width="20" height="2" rx="1" fill="#94e2d5"/><rect x="72" y="29" width="10" height="2" rx="1" fill="#f5c2e7"/>
+  <rect x="49" y="35" width="46" height="2" rx="1" fill="#a6adc8"/><rect x="49" y="41" width="34" height="2" rx="1" fill="#a6adc8"/><rect x="49" y="47" width="52" height="2" rx="1" fill="#a6adc8"/>
+  <rect x="49" y="56" width="3" height="4" fill="#f5e0dc"/>
+  <rect x="49" y="84.5" width="16" height="1.8" rx=".9" fill="#6c7086"/><rect x="69" y="84.5" width="9" height="1.8" rx=".9" fill="#6c7086"/>
+</svg>

@@ -17,6 +17,17 @@ const columnOf = (status) => (status === "error" ? "blocked" : COLUMNS.some((c) 
 // Drops a status glyph or spinner an agent puts before its title ("✦  Working").
 const clean = (s) => (s ?? "").replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "").trim();
 
+// Space avatar colors: the same as chrc-spaces.
+const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
+
+function duration(ms) {
+  const m = Math.floor(ms / 60000);
+  if (m < 1) return "<1m";
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `${h}h` : `${Math.floor(h / 24)}d`;
+}
+
 function icon(p, size, color) {
   if (!p?.icon) return null;
   return p.tint ? svg(p.icon).size(size).flex_none().text_color(color) : image(p.icon).w(size).h(size).flex_none();
@@ -76,7 +87,7 @@ export default class AgentsBoard extends View {
     run("pane.focus", { pane: a.pane });
   }
 
-  // Same numbers as the sidebar (ordered-agents publishes them), so ⌥N and N agree.
+  // Same numbers as the sidebar (chrc-spaces publishes them), so ⌥N and N agree.
   numbered() {
     const list = agents();
     const order = shared("agents.order");
@@ -111,28 +122,34 @@ export default class AgentsBoard extends View {
   card(t, a, n, tabs, selected) {
     const tab = tabs.get(a.tab);
     const detail = tab?.named ? tab.name : clean(a.title) || a.program?.name || "";
-    const color = t[columnOf(a.status)] ?? t.dim;
+    const status = columnOf(a.status);
+    const color = (shared("space.colors") ?? {})[a.space] ?? "ansi6";
+    const fill = color.startsWith("#") ? color : (MARK[color] ?? t[color]);
+    const name = a.space_name || detail;
+    const pic = icon(a.program, 14, t.foreground);
+    // The space, what the agent is doing (two lines at most), then the program and for how long.
     return v_flex()
       .id(`card-${a.address}`)
       .flex_none()
-      .p(10)
-      .gap(4)
-      .rounded(8)
-      .bg(a.focused ? t.selected : t.raised)
-      .border_l(3)
-      .border_color(color)
-      .when(selected, (el) => el.border(2).border_color(t.accent))
+      .p(12)
+      .gap(9)
+      .rounded(10)
+      .bg(a.focused ? t.selected : status === "blocked" ? t.blocked + "1f" : t.foreground + "0d")
+      .border(1.5)
+      .border_color(selected ? t.accent : t.border)
       .cursor_pointer()
       .hover((s) => s.bg(t.hover))
       .on_click(() => this.go(a))
       .child(h_flex().gap(8).items_center()
-        .child(div().w(14).flex_none().text_size(11).text_color(t.dim).child(n ? String(n) : ""))
-        .when(Boolean(icon(a.program, 16, t.foreground)), (el) => el.child(icon(a.program, 16, t.foreground)))
-        .child(div().flex_1().min_w(0).truncate().font_semibold().text_color(t.foreground).child(a.space_name || detail)))
-      .child(div().pl(22).text_size(11.5).text_color(t.muted).truncate().child(detail))
-      .child(h_flex().pl(22).gap(6).text_size(10.5).text_color(t.dim)
-        .child(div().child(a.program?.name ?? a.app ?? ""))
-        .child(div().child(`· ${a.address}`)));
+        .child(h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color("#11111b").child([...name][0]?.toUpperCase() ?? "?"))
+        .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.muted).child(name))
+        .when(Boolean(n), (el) => el.child(h_flex().size(18).flex_none().items_center().justify_center().rounded(5).text_size(11).text_color(t.muted)
+          .when(n <= 9, (key) => key.border(1).border_color(t.input)).child(String(n)))))
+      .child(div().max_h(38).overflow_hidden().line_height(1.4).text_size(13.5).font_semibold().text_color(t.foreground).child(detail))
+      .child(h_flex().gap(7).items_center().text_size(11).text_color(t.muted)
+        .when(Boolean(pic), (el) => el.child(pic))
+        .child(div().min_w(0).truncate().child(a.program?.name ?? a.app ?? ""))
+        .when(Boolean(a.since), (el) => el.child(div().flex_none().child(duration(Date.now() - a.since)))));
   }
 
   render() {
@@ -155,10 +172,10 @@ export default class AgentsBoard extends View {
       .text_size(13)
       .child(h_flex().justify_between().items_center()
         .child(div().font_semibold().text_size(14).child("Agents"))
-        .child(div().text_size(11).text_color(t.dim).child("h/l column · j/k card · g/G top/bottom · ⏎ open · 1–9 jump · Esc close")))
+        .child(div().text_size(12).text_color(t.muted).child("1–9 jump")))
       .child(h_flex().flex_1().min_h(0).gap(12).items_start().children(cols.map((c) => {
         const members = c.members;
-        return v_flex().id(`col-${c.id}`).flex_1().min_w(0).h_full().gap(8).p(8).rounded(10).bg(t.chrome)
+        return v_flex().id(`col-${c.id}`).flex_1().min_w(0).h_full().gap(8)
           .child(h_flex().gap(6).items_center().px(4).h(22).flex_none()
             .child(div().size(8).rounded(4).bg(t[c.id] ?? t.dim))
             .child(div().font_semibold().text_size(12).text_color(t[c.id] ?? t.foreground).child(c.label))
@@ -166,6 +183,8 @@ export default class AgentsBoard extends View {
           .child(v_flex().id(`list-${c.id}`).flex_1().min_h(0).gap(8).overflow_y_scrollbar()
             .when(members.length === 0, (el) => el.child(div().px(4).text_size(11.5).text_color(t.dim).child("Nothing here")))
             .children(members.map((a) => this.card(t, a, number.get(a.address), tabs, a.address === selected))));
-      })));
+      })))
+      .child(h_flex().flex_none().gap(20).text_size(11.5).text_color(t.muted)
+        .children(["h l  column", "j k  card", "g G  top, bottom", "Enter  open", "Esc  close"].map((hint) => div().child(hint))));
   }
 }

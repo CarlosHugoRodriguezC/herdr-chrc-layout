@@ -51,7 +51,7 @@ const BINDINGS = [
   ["a", "Agents board", "mod.open", { name: "agents-board" }],
   ["w", "Go to (picker)", "mod.open", { name: "picker" }],
   ["g", "Go to (picker)", "mod.open", { name: "picker" }],
-  ["b", "Sidebar rail", "ordered-agents.rail"],
+  ["b", "Sidebar rail", "chrc-spaces.rail"],
   ["B", "Hide sidebar", "layout.toggle", { id: "sidebar" }],
   ["s", "Settings", "app.settings"],
   ["q", "Hide window (detach)", "window.minimize"],
@@ -60,7 +60,7 @@ const BINDINGS = [
   ...Array.from(SPACE_KEYS, (key, i) => [key, `Space ${i + 1}`, "space.select", { index: i + 1 }]),
 ];
 
-// Agents as the sidebar numbers them: ordered-agents publishes its open order.
+// Agents as the sidebar numbers them: chrc-spaces publishes its open order.
 // Without it (another layout), fall back to open order by terminal number.
 function numberedAgents() {
   const list = agents();
