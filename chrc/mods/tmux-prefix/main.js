@@ -61,12 +61,12 @@ const BINDINGS = [
 ];
 
 // Agents as the sidebar numbers them: chrc-spaces publishes its open order.
-// Without it (another layout), fall back to open order by terminal number.
+// Without it (another layout), fall back to open order by terminal id, which counts in digits then letters (t28 < t2c).
 function numberedAgents() {
   const list = agents();
   const order = shared("agents.order");
   if (Array.isArray(order) && order.length) return order.map((addr) => list.find((a) => a.address === addr)).filter(Boolean);
-  const key = (addr) => { const [m, id] = addr.includes("/") ? addr.split("/") : ["", addr]; return [m, Number(id.replace(/\D/g, "")) || 0]; };
+  const key = (addr) => { const [m, id] = addr.includes("/") ? addr.split("/") : ["", addr]; return [m, parseInt(id.slice(1), 36) || 0]; };
   return [...list].sort((x, y) => { const [mx, nx] = key(x.address); const [my, ny] = key(y.address); return mx === my ? nx - ny : mx < my ? -1 : 1; });
 }
 

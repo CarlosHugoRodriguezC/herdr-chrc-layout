@@ -35,7 +35,7 @@ The whole window uses no titlebar, macOS traffic lights at (12, 16), terminal pa
 - **idle**: "Idle", a ring
 
 **The rail.** Any sidebar narrower than 160px is a rail. `⌘B`, `Ctrl+B b`, the brand bar's sidebar button and the button at the rail's bottom flip between the 76px rail and the width it had (288px by default). `⌘⇧B` or `Ctrl+B B` hide the sidebar completely.
-- **Same cards.** Each space is a 52px capsule with the same border colors: its initial (22px), then one 24px row per agent with its number and state mark. Worktrees show a branch icon.
+- **Same cards.** Each space is a 52px capsule with the same border colors: its initial (22px), then one 24px row per agent with its number and state mark. Worktrees show a branch icon. A "! 2" button on top counts the agents that need you, sub-agents and folded machines included (click: the next one).
 - **Hover and click.** Hovering shows `1 · space name` or `1 · what it is doing · Working`. Clicking selects the space or focuses the agent's pane.
 
 **Order never shuffles.** Agents are numbered, and listed inside their space, by when their terminal was opened: local terminals first by terminal number (`t4` before `t10`), then each remote machine by name. A state change never moves a card or changes a number. Numbers are global, so they can skip within a card. `agent.next` / `agent.prev` follow this same order.
@@ -73,7 +73,7 @@ The whole window uses no titlebar, macOS traffic lights at (12, 16), terminal pa
   - `sidebar`, a column: `brand` block (`workspace-chrome`), `spaces` block (`chrc-spaces`).
   - `work`, a column: `tabs` block (`sheet-tabs`), `work-body` row, `status` block (`chrc-status`). The `work-body` row and the `work-bottom` margin are copied from the shipped `main` layout (0.1.20), with `veil` 0.25: a `sheet` row between two margins, holding the `main` block and the `panel` column, which wraps a `panel-body` stack of `files` and `changes`.
 - **Shipped mods used:** `workspace-chrome`, `sheet-tabs`, `sheet-pane`, `files`, `changes`.
-- **`mods/chrc-status`**: a clone of the shipped `workspace-status` mod (0.1.20) without its top line.
+- **`mods/chrc-status`**: a clone of the shipped `workspace-status` mod (0.1.20) without its top line. It counts agents in error as needing you, like the sidebar.
 - **`mods/chrc-spaces`**: a clone of the shipped `spaces` mod (0.1.16) merged with the shipped `agents` mod's rows. One mod because a mod can't draw inside another's block.
   - Spaces: it runs `git` (`exec`) in each space's folder for the branch and ahead/behind counts, and `hc` (`machine ls` and friends) for remote machines. It reads `shared("space.colors")`, which it also fills.
   - Agents: it sorts `agents()` by terminal number, hides sub-agents that a tree already shows, and calls `setAgentOrder(order)`. It publishes the order as `setShared("agents.order", addresses)`, but only when that list changed. Times come from `agents()[i].since`.

@@ -68,10 +68,10 @@ const kidStatus = (k, listed) => {
   return s === "error" ? "blocked" : s === "done" ? "idle" : s;
 };
 
-// Open order: local terminals first, then by machine; terminal numbers grow as they open (t4 < t10).
+// Open order: local terminals first, then by machine; terminal ids count up as they open, in digits then letters (t4 < t28 < t2c < t30).
 function openKey(address) {
   const [machine, id] = address.includes("/") ? address.split("/") : ["", address];
-  return [machine, Number(id.replace(/\D/g, "")) || 0];
+  return [machine, parseInt(id.slice(1), 36) || 0];
 }
 function byOpenOrder(x, y) {
   const [mx, nx] = openKey(x.address);
@@ -567,6 +567,11 @@ export default class Spaces extends View {
     });
   }
 
+  // The agent or one of its sub-agents, shown or not (folded, or in the rail).
+  needsYou({ status, subs }) {
+    return status === "blocked" || subs.some((s) => kidStatus(s.t, this.listed) === "blocked");
+  }
+
   // The next agent that needs you, after the focused one.
   nextBlocked() {
     const at = this.blocked.findIndex((a) => a.focused);
@@ -646,7 +651,7 @@ export default class Spaces extends View {
     const of = (r) => this.bySpace.get(r.w.id) ?? [];
     const active = rows.some((r) => r.w.active);
     const plain = rows.length === 1 && !active && !of(rows[0]).length;
-    const blocked = rows.some((r) => of(r).some((x) => x.status === "blocked"));
+    const blocked = rows.some((r) => of(r).some((x) => this.needsYou(x)));
     return v_flex()
       .flex_none()
       .mb(6).p(4).gap(2)
@@ -730,7 +735,7 @@ export default class Spaces extends View {
     const of = (r) => this.bySpace.get(r.w.id) ?? [];
     const active = rows.some((r) => r.w.active);
     const some = rows.some((r) => of(r).length);
-    const blocked = rows.some((r) => of(r).some((x) => x.status === "blocked"));
+    const blocked = rows.some((r) => of(r).some((x) => this.needsYou(x)));
     const tile = ({ w, i, tree }) => {
       const color = (shared("space.colors") ?? {})[w.id] ?? "ansi6";
       const fill = color.startsWith("#") ? color : (MARK[color] ?? t[color]);
@@ -798,17 +803,22 @@ export default class Spaces extends View {
       this.revealedAt = this.activeAt;
       if (this.activeAt >= 0) this.scroll.scroll_to_item(this.activeAt);
     }
+    // Counts every agent, also the ones the list doesn't show: a folded machine's, the rail's sub-agents.
+    const waiting = this.blocked.length;
+    const waitingText = `${waiting} ${waiting === 1 ? "needs" : "need"} you`;
+    const needsYou = () => h_flex().id("needs-you").h(22).px(7).flex_none().items_center().justify_center().rounded(6).cursor_pointer()
+      .bg(t.blocked + "26").hover(s => s.bg(t.blocked + "40")).text_size(11).font_semibold().text_color(t.blocked)
+      .tooltip(`${waitingText}. Click for the next one.`)
+      .on_click(() => this.nextBlocked())
+      .child(collapsed ? `! ${waiting}` : waitingText);
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
       .child(h_flex().h(34).flex_none().pl(16).pr(10).gap(6).items_center().text_size(12).text_color(t.muted)
         .when(collapsed, el => el.pl(0).pr(0).justify_center())
         .when(!collapsed, el => el.child(div().flex_1().font_semibold().child("Spaces")))
-        .when(!collapsed && this.blocked.length > 0, el => el.child(h_flex().id("needs-you").h(22).px(7).gap(4).flex_none().items_center().rounded(6).cursor_pointer()
-          .bg(t.blocked + "26").hover(s => s.bg(t.blocked + "40")).text_size(11).font_semibold().text_color(t.blocked)
-          .tooltip("Go to the next agent that needs you")
-          .on_click(() => this.nextBlocked())
-          .child(`${this.blocked.length} ${this.blocked.length === 1 ? "needs" : "need"} you`)))
+        .when(!collapsed && waiting > 0, el => el.child(needsYou()))
         .child(div().id("space-new").size(26).flex_none().flex().items_center().justify_center().rounded(6).tooltip("New space").hover(s => s.bg(t.hover).text_color(t.foreground))
           .on_click(() => run("space.new")).child(svg("mods/workspace-chrome/plus.svg").size(14))))
+      .when(collapsed && waiting > 0, el => el.child(h_flex().flex_none().pb(6).justify_center().child(needsYou())))
       .child(v_flex().flex_1().min_h(0).px(collapsed ? 0 : 8).pb(14).overflow_y_scrollbar().mode("always").track_scroll(this.scroll)
         // A block above (another mod's) growing, or the window resizing, shrinks this list and can push the active space out.
         .on_size_change((_size, cx) => { if (this.activeAt >= 0) { this.scroll.scroll_to_item(this.activeAt); cx.notify(); } })
